@@ -133,8 +133,8 @@ main{max-width:1230px;margin:auto;padding:27px 28px 14px}
 .turn-sheet .backside{position:absolute;inset:0;background:linear-gradient(90deg,#eac4d6,#fff7fb 16%,#fffdfc 85%,#edc7d9);transform:rotateY(180deg);backface-visibility:hidden}
 .turn-sheet.next{left:50%;transform-origin:left;animation:turnNext .75s cubic-bezier(.45,.02,.25,1) forwards}
 .turn-sheet.prev{left:0;transform-origin:right;animation:turnPrev .75s cubic-bezier(.45,.02,.25,1) forwards}
-@keyframes turnNext{0%{transform:rotateY(0)}100%{transform:rotateY(-178deg)}}
-@keyframes turnPrev{0%{transform:rotateY(0)}100%{transform:rotateY(178deg)}}
+@keyframes turnNext{0%{transform:rotateY(calc(-1 * var(--start-angle,0deg)))}100%{transform:rotateY(-178deg)}}
+@keyframes turnPrev{0%{transform:rotateY(var(--start-angle,0deg))}100%{transform:rotateY(178deg)}}
 .inward{animation:fadeIn .38s ease .15s both}
 .reader-controls{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:21px auto 8px;width:min(100%,1080px)}
 .reader-controls[hidden]{display:none}
@@ -170,6 +170,29 @@ body.reduce-motion *,body.reduce-motion *::before,body.reduce-motion *::after{an
 @media(max-width:950px){main{padding:18px 14px 10px}.topbar{padding:14px 18px}.paper{padding:26px 24px 28px}.bookstage{min-height:560px}.cover-scene{gap:24px;min-height:540px}.book-cover{max-width:350px}.cover-intro h1{letter-spacing:-2px}}
 @media(max-width:700px){body{font-size:14px}.brand small{display:none}.brand b{font-size:16px}.brand-mark{width:32px;height:32px;font-size:19px}.topbar{gap:6px;padding:12px 11px}.top-actions{gap:5px}.top-button{font-size:11px;padding:8px 9px}.top-button .wide{display:none}.bookstage{min-height:0}.cover-scene{grid-template-columns:1fr;gap:18px;min-height:0;padding:13px 6px 28px}.cover-intro{justify-self:center;order:2;padding:0;text-align:center;max-width:330px}.cover-intro h1{font-size:43px}.cover-intro p{margin:12px auto}.book-cover{max-width:270px;padding:30px 28px;transform:rotate(-2deg);margin:4px 0 11px}.cover-title{font-size:42px}.cover-name{font-size:14px;margin-top:8px}.cover-heart{margin:9px 0}.ribbon{transform:scale(.75) rotate(-8deg);margin:0 0 3px;height:42px}.cover-note{display:none}.book-shell{padding:6px 6px 11px}.spread{display:block;min-height:0}.spread::after{display:none}.paper,.paper.right{min-height:auto;padding:24px 22px 21px;border-radius:5px;background-image:radial-gradient(#e7bdd21a .9px,transparent .9px);border-bottom:1px solid #f0d3e1}.paper .page-number{padding-top:15px}.chapter-title{font-size:37px}.paper-head{margin-bottom:13px}.paper.right{min-height:280px}.reader-controls{margin:14px 0 10px;gap:7px}.page-button{padding:9px 12px;font-size:13px}.tabs{gap:5px;margin-top:11px}.tab{font-size:10px;padding:5px 7px}.turn-sheet{display:none}.contents-grid{grid-template-columns:1fr}.dialog-pad{padding:19px}.dialog-head h2{font-size:27px}.footer{margin:18px 0 5px}.polaroid{max-width:234px}.cover-intro .kicker{font-size:10px}.fact-list>div{grid-template-columns:90px 1fr}.illustration{min-height:120px}}
 @media print{body{background:white}.topbar,.reader-controls,.tabs,.footer,.decor-heart{display:none!important}main{padding:0}.bookstage{min-height:0}.book-shell{box-shadow:none}.turn-sheet{display:none}.paper{break-inside:avoid}.cover-scene{min-height:0}}
+
+/* Book-like navigation: page folds instead of Next/Previous toolbar buttons. */
+.reader-controls{flex-direction:column;gap:7px;margin:19px auto 8px}
+.page-progress{width:min(260px,100%)}
+.turn-hint{font-size:12px;text-align:center;color:#8e456c;margin:0}
+.spread{touch-action:pan-y}
+.spread.dragging{user-select:none;cursor:grabbing}
+.turn-corner{position:absolute;width:66px;height:66px;bottom:0;border:0;border-radius:0;padding:0;background:transparent;z-index:21;touch-action:none;cursor:grab;opacity:1;transition:opacity .18s}
+.turn-corner:active{cursor:grabbing}
+.turn-corner:disabled{opacity:0;pointer-events:none}
+.turn-corner.turn-left{left:0}
+.turn-corner.turn-right{right:0}
+.turn-corner span{position:absolute;inset:auto 0 0 auto;width:50px;height:50px;transition:width .25s,height .25s,filter .25s}
+.turn-right span{clip-path:polygon(0 100%,100% 0,100% 100%);background:linear-gradient(135deg,#fff8fb 0%,#fff 37%,#f5b5d2 48%,#ad2769 53%,#ffd3e7 72%,#dc79ad 100%);filter:drop-shadow(-3px -2px 3px #a75b8240)}
+.turn-left span{left:0;right:auto;clip-path:polygon(0 0,100% 100%,0 100%);background:linear-gradient(225deg,#fff8fb 0%,#fff 37%,#f5b5d2 48%,#ad2769 53%,#ffd3e7 72%,#dc79ad 100%);filter:drop-shadow(3px -2px 3px #a75b8240)}
+.turn-corner:hover span,.turn-corner:focus-visible span{width:65px;height:65px;filter:drop-shadow(0 -3px 3px #a75b8260)}
+.turn-corner:focus-visible{outline:3px solid #a50c59;outline-offset:-3px}
+.turn-sheet.drag-sheet{animation:none!important;transition:none!important}
+.spread.dragging .turn-corner{opacity:0;pointer-events:none}
+.paper .page-number{padding-left:36px;padding-right:36px}
+@media(max-width:700px){.reader-controls{margin:13px 0 10px;gap:5px}.turn-hint{font-size:11px}.turn-corner{width:54px;height:54px}.turn-corner span{width:40px;height:40px}.turn-corner:hover span,.turn-corner:focus-visible span{width:53px;height:53px}}
+@media print{.turn-corner,.turn-hint{display:none!important}}
+
 </style>
 </head>
 <body>
@@ -189,17 +212,16 @@ body.reduce-motion *,body.reduce-motion *::before,body.reduce-motion *::after{an
       <h1>A little story <em>about me.</em></h1>
       <p>A personal collection of my university journey, the things I create, the skills I am learning and the dreams I am working towards.</p>
       <button class="primary" id="openBook">Open my book <span aria-hidden="true">↗</span></button>
-      <p class="cover-note">Use the arrow keys or turn the pages to explore.</p>
+      <p class="cover-note">Drag the page corners, tap them, or use the arrow keys to explore.</p>
     </div>
     <button class="book-cover" id="coverBook" aria-label="Open The Story of Mimie"><span class="cover-edge"></span><span class="ribbon" aria-hidden="true"><i></i></span><span class="cover-label">My digital portfolio</span><span class="cover-title">The Story<br>of <strong>Mimie.</strong></span><span class="cover-heart" aria-hidden="true">✧ ♡ ✧</span><span class="cover-name" id="coverName"></span><span class="cover-sub">A journey through creativity &amp; technology</span></button>
   </section>
   <section class="book-shell" id="book" hidden aria-label="Open portfolio book"><div id="spread" class="spread"></div></section>
  </div>
- <nav class="reader-controls" aria-label="Page-turn controls" id="controls" hidden>
-  <button class="page-button" id="prev">← Previous</button>
+ <div class="reader-controls" id="controls" hidden>
   <div class="page-progress"><span id="pageStatus" aria-live="polite"></span><div class="progress-track" aria-hidden="true"><span id="progress"></span></div></div>
-  <button class="page-button" id="next">Next →</button>
- </nav>
+  <p class="turn-hint">♡ Drag or tap a folded page corner <span aria-hidden="true">·</span> Swipe on mobile</p>
+ </div>
  <nav class="tabs" id="tabs" aria-label="Chapter bookmarks" hidden></nav>
  <footer class="footer">The Story of Mimie · Made with love &amp; a little bit of code ♡</footer>
 </main>
@@ -324,16 +346,14 @@ function buildNavigation(){
  $("tabs").innerHTML=short.map((c,i)=>'<button class="tab" data-go="'+i+'" aria-label="'+e(chapters[i][1])+'">'+e(c)+'</button>').join("");
 }
 function updateNavigation(){
- $("prev").disabled=current===0||busy;
- $("next").disabled=current===chapters.length-1||busy;
- $("prev").textContent=current===1?"← Cover":"← Previous";
+ document.querySelectorAll("[data-turn]").forEach(b=>b.disabled=busy);
  $("pageStatus").textContent="Page "+(current+1)+" of "+chapters.length;
  $("progress").style.width=(current+1)/chapters.length*100+"%";
  document.querySelectorAll("[data-go]").forEach(b=>b.setAttribute("aria-current",String(Number(b.dataset.go)===current)));
 }
 function setHash(n,replace=false){const url="#"+chapters[n][0];if(location.hash!==url){history[replace?"replaceState":"pushState"](null,"",url)}}
 function finishTurn(token){if(token!==turnToken)return;busy=false;updateNavigation();$("announcement").textContent=chapters[current][1]+", page "+(current+1)+" of "+chapters.length;}
-function go(n,{instant=false,writeHash=true,focus=false}={}){
+function go(n,{instant=false,writeHash=true,focus=false,fromAngle=0}={}){
  n=Number(n);if(!Number.isInteger(n)||n<0||n>=chapters.length||busy&& !instant)return;
  if(n===current&&!instant)return;
  const old=current,token=++turnToken;busy=true;current=n;
@@ -342,7 +362,7 @@ function go(n,{instant=false,writeHash=true,focus=false}={}){
  function show(){
   $("coverBook").classList.remove("open-anim");
   $("coverScene").hidden=n!==0;$("book").hidden=n===0;$("controls").hidden=n===0;$("tabs").hidden=n===0;
-  if(n!==0)$("spread").innerHTML=renderChapter(n);
+  if(n!==0)$("spread").innerHTML=renderChapter(n)+pageCorners(n);
   updateNavigation();doFocus();
  }
  const animate=!instant&&!reduced&&window.innerWidth>700;
@@ -354,7 +374,7 @@ function go(n,{instant=false,writeHash=true,focus=false}={}){
   moving.querySelectorAll("[id]").forEach(x=>x.removeAttribute("id"));
   moving.querySelectorAll("button,a,[tabindex]").forEach(x=>x.setAttribute("tabindex","-1"));
   show();
-  const sheet=document.createElement("div");sheet.className="turn-sheet "+(n>old?"next":"prev");sheet.setAttribute("aria-hidden","true");sheet.inert=true;sheet.append(moving);
+  const sheet=document.createElement("div");sheet.className="turn-sheet "+(n>old?"next":"prev");sheet.style.setProperty("--start-angle",fromAngle+"deg");sheet.setAttribute("aria-hidden","true");sheet.inert=true;sheet.append(moving);
   const back=document.createElement("div");back.className="backside";sheet.append(back);$("spread").append(sheet);
   setTimeout(()=>{sheet.remove();finishTurn(token)},780);
  }else{
@@ -374,18 +394,96 @@ $("openBook").addEventListener("click",()=>go(1,{focus:true}));
 $("coverBook").addEventListener("click",()=>go(1,{focus:true}));
 $("contentsButton").addEventListener("click",openContents);
 $("motionButton").addEventListener("click",()=>{reduced=!reduced;refreshMotion()});
-$("prev").addEventListener("click",()=>go(current-1));
-$("next").addEventListener("click",()=>go(current+1));
+
 document.addEventListener("click",ev=>{
+ const corner=ev.target.closest("[data-turn]");
+ if(corner){if(Date.now()>=gestureClickBlock)go(current+Number(corner.dataset.turn));return}
  const close=ev.target.closest("[data-close]");if(close){close.closest("dialog")?.close();return}
  const target=ev.target.closest("[data-go]");if(target){if($("contents").open)$("contents").close();go(Number(target.dataset.go),{focus:true});return}
  const project=ev.target.closest("[data-project]");if(project){openProject(Number(project.dataset.project));return}
  const env=ev.target.closest("#envelope");if(env){const open=env.classList.toggle("open");env.setAttribute("aria-expanded",String(open));$("contactDetails").hidden=!open}
 });
 document.addEventListener("keydown",ev=>{if($("projectDialog").open||$("contents").open||["INPUT","TEXTAREA","SELECT"].includes(ev.target.tagName))return;if(ev.key==="ArrowRight"){ev.preventDefault();go(current+1)}if(ev.key==="ArrowLeft"){ev.preventDefault();go(current-1)}});
-let swipeStart=0,swipeY=0;
-$("spread").addEventListener("touchstart",ev=>{swipeStart=ev.changedTouches[0].screenX;swipeY=ev.changedTouches[0].screenY},{passive:true});
-$("spread").addEventListener("touchend",ev=>{const dx=ev.changedTouches[0].screenX-swipeStart,dy=ev.changedTouches[0].screenY-swipeY;if(Math.abs(dx)>85&&Math.abs(dx)>Math.abs(dy)*1.5)go(current+(dx<0?1:-1))},{passive:true});
+// Page corner navigation: folded corners can be clicked or physically dragged.
+// Horizontal swipe also works across the book on touch screens.
+function pageCorners(n){
+ return (n>0?'<button type="button" class="turn-corner turn-left" data-turn="-1" title="Turn the page back" aria-label="Turn to previous page"><span aria-hidden="true"></span></button>':"")+
+ (n<chapters.length-1?'<button type="button" class="turn-corner turn-right" data-turn="1" title="Turn the page forward" aria-label="Turn to next page"><span aria-hidden="true"></span></button>':"");
+}
+let gesture=null,gestureClickBlock=0;
+function clearPreview(g){
+ if(g?.sheet)g.sheet.remove();
+ if(g?.underlying&&g?.original&&g.underlying.isConnected)g.underlying.replaceWith(g.original);
+ $("spread").classList.remove("dragging");
+}
+function startPreview(g){
+ if(reduced||window.innerWidth<=700||g.sheet)return;
+ const side=g.dir>0?"right":"left";
+ const original=$("spread").querySelector(".paper."+side);
+ if(!original)return;
+ const moving=original.cloneNode(true);
+ moving.querySelectorAll("[id]").forEach(x=>x.removeAttribute("id"));
+ const sheet=document.createElement("div");
+ sheet.className="turn-sheet drag-sheet "+(g.dir>0?"next":"prev");
+ sheet.setAttribute("aria-hidden","true");sheet.inert=true;
+ sheet.append(moving);
+ const back=document.createElement("div");back.className="backside";sheet.append(back);
+ // Reveal the destination paper underneath the sheet as it is dragged.
+ if(current+g.dir>0){
+   const template=document.createElement("template");
+   template.innerHTML=renderChapter(current+g.dir);
+   const under=template.content.querySelector(".paper."+side);
+   if(under){under.inert=true;under.setAttribute("aria-hidden","true");under.querySelectorAll("[id]").forEach(x=>x.removeAttribute("id"));original.replaceWith(under);g.underlying=under;g.original=original}
+ }
+ $("spread").append(sheet);g.sheet=sheet;
+}
+const surface=$("spread");
+surface.addEventListener("pointerdown",ev=>{
+ if(busy||current===0||!ev.isPrimary||ev.button!==0)return;
+ const corner=ev.target.closest("[data-turn]");
+ if(!corner&&(ev.pointerType==="mouse"||ev.target.closest("button,a,input,select,textarea")))return;
+ gesture={pointer:ev.pointerId,x:ev.clientX,y:ev.clientY,dir:corner?Number(corner.dataset.turn):0,moved:false,angle:0};
+ if(corner){try{surface.setPointerCapture(ev.pointerId)}catch(_){}}
+});
+surface.addEventListener("pointermove",ev=>{
+ const g=gesture;
+ if(!g||g.pointer!==ev.pointerId||busy)return;
+ const dx=ev.clientX-g.x,dy=ev.clientY-g.y;
+ if(!g.moved&&(Math.abs(dx)<12||Math.abs(dx)<Math.abs(dy)*1.15))return;
+ if(!g.dir)g.dir=dx<0?1:-1;
+ const n=current+g.dir;
+ if(n<0||n>=chapters.length)return;
+ const distance=Math.max(0,dx*(-g.dir));
+ if(!g.moved&&distance<12)return;
+ g.moved=true;
+ $("spread").classList.add("dragging");
+ if(ev.cancelable)ev.preventDefault();
+ try{surface.setPointerCapture(ev.pointerId)}catch(_){}
+ startPreview(g);
+ g.angle=Math.max(0,Math.min(145,distance/Math.max(1,surface.clientWidth/2)*150));
+ if(g.sheet)g.sheet.style.transform="rotateY("+(-g.dir*g.angle)+"deg)";
+});
+function endGesture(ev,cancel=false){
+ const g=gesture;if(!g||ev.pointerId!==g.pointer)return;
+ gesture=null;
+ const dx=ev.clientX-g.x,dy=ev.clientY-g.y;
+ const direction=g.dir||(dx<0?1:-1);
+ const travel=dx*(-direction);
+ const minDrag=Math.min(95,Math.max(42,surface.clientWidth*.10));
+ const complete=!cancel&&travel>=minDrag&&Math.abs(dx)>Math.abs(dy)*1.1&&current+direction>=0&&current+direction<chapters.length;
+ if(g.moved||complete)gestureClickBlock=Date.now()+450;
+ clearPreview(g);
+ try{if(surface.hasPointerCapture(ev.pointerId))surface.releasePointerCapture(ev.pointerId)}catch(_){}
+ if(complete)go(current+direction,{fromAngle:g.angle});
+ else if(!cancel&&!g.moved&&g.dir){
+   // The initial pointer-down was on a folded corner: a short tap turns it.
+   gestureClickBlock=Date.now()+450;
+   go(current+g.dir);
+ }
+}
+surface.addEventListener("pointerup",ev=>endGesture(ev));
+surface.addEventListener("pointercancel",ev=>endGesture(ev,true));
+surface.addEventListener("lostpointercapture",ev=>{if(gesture?.pointer===ev.pointerId)endGesture(ev,true)});
 function readHash(){const x=chapters.findIndex(c=>"#"+c[0]===location.hash);return x<0?0:x}
 window.addEventListener("popstate",()=>go(readHash(),{instant:true,writeHash:false}));
 window.addEventListener("hashchange",()=>{const target=readHash();if(target!==current)go(target,{instant:true,writeHash:false})});
